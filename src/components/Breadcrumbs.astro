@@ -1,0 +1,19 @@
+---
+interface Props { items: { name: string; path: string }[] }
+const all = [{ name: 'Home', path: '/' }, ...Astro.props.items];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: all.map((item, i) => ({
+    '@type': 'ListItem', position: i + 1, name: item.name, item: new URL(item.path, Astro.site).href,
+  })),
+};
+---
+<nav class="breadcrumbs container" aria-label="Breadcrumb">
+  <ol>
+    {all.map((item, i) => (
+      <li>{i === all.length - 1 ? <span aria-current="page">{item.name}</span> : <a href={item.path}>{item.name}</a>}</li>
+    ))}
+  </ol>
+</nav>
+<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

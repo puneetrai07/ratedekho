@@ -1,0 +1,23 @@
+---
+/** Shows entries from src/data/affiliates.json. Renders nothing while the list is empty. */
+import data from '../data/affiliates.json';
+interface Product { title: string; description: string; url: string; merchant: string; pages: string[]; enabled: boolean }
+const products = (data.products as Product[]).filter(
+  (p) => p.enabled && /^https:\/\//.test(p.url) && p.pages.includes(Astro.url.pathname),
+);
+---
+{products.length > 0 && (
+  <aside class="container affiliate">
+    <h2>Related products</h2>
+    <p class="disclosure"><strong>Affiliate links:</strong> RateDekho may earn a commission if you buy through these links, at no extra cost to you. <a href="/disclaimer/#affiliate-disclosure">Details</a>.</p>
+    <ul>
+      {products.map((p) => (
+        <li class="card">
+          <h3>{p.title}</h3>
+          <p>{p.description}</p>
+          <a href={p.url} rel="sponsored nofollow noopener" target="_blank">View on {p.merchant} (affiliate link)</a>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}

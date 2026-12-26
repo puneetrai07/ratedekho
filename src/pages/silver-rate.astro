@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import RateCards from '../components/RateCards.astro';
+import CityRates from '../components/CityRates.astro';
+import HistoryChart from '../components/HistoryChart.astro';
+---
+<BaseLayout title="Silver Rate in India per Gram and Kg: Buying Guide | RateDekho"
+  description="Silver price per gram and per kilogram with source and date where verified, plus silver purity, hallmarking and how to read a silver bill."
+  breadcrumbs={[{ name: 'Silver Rate', path: '/silver-rate/' }]}>
+  <PageHeader title="Silver Rate and Buying Information" intro="Per gram and per kilogram, shown only when a verified figure is available." />
+  <div class="container wide">
+    <h2 class="sr-only">Current published rates</h2>
+    <RateCards show="silver" />
+    <h2>Price history</h2>
+    <HistoryChart metal="silver" purity="999" label="999 silver" />
+    <h2>Silver rates by city</h2>
+    <CityRates metal="silver" />
+  </div>
+  <div class="container prose">
+    <h2>Silver purity</h2>
+    <p>Fineness is the parts of pure silver per 1,000. A figure of 999 means nearly pure silver, while 925 (often called sterling) contains other metals for strength. A price for 999 silver should not be applied to a 925 item.</p>
+    <h2>Silver hallmarking</h2>
+    <p>Silver hallmarking is voluntary. BIS introduced HUID-based silver hallmarking in September 2025; a hallmarked piece can be checked with the BIS CARE app. See <a href="https://newsonair.gov.in/bis-expands-hallmark-unique-identification-based-silver-hallmarking-ecosystem/" rel="noopener" target="_blank">the government announcement on its expansion</a>.</p>
+    <h2>Reading a silver bill</h2>
+    <p>Value = weight in grams × rate per gram for that fineness, plus making charges and GST. One kilogram is 1,000 grams, but a seller may quote different rates for bars, coins and ornaments.</p>
+  </div>
+</BaseLayout>

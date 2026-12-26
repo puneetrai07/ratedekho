@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../config/site';
+---
+<BaseLayout title="Contact RateDekho" description="Report a calculation error or outdated information, or ask about a business partnership with RateDekho."
+  breadcrumbs={[{ name: 'Contact', path: '/contact/' }]}>
+  <PageHeader title="Contact Us" intro="Corrections, feedback and business enquiries." />
+  <div class="container prose">
+    {site.contactEmail ? (
+      <p>Email us at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.</p>
+    ) : (
+      <p class="notice">A contact email address has not been published yet.</p>
+    )}
+    <h2>Helpful to include</h2>
+    <ul><li>The page you were on.</li><li>For a calculation issue, the figures you entered.</li><li>For a factual correction, a link to the source.</li></ul>
+    <p><strong>Never send</strong> Aadhaar or PAN numbers, bank or card details, OTPs or identity documents. We will not ask for them.</p>
+    <p>We cannot resolve disputes with jewellers. For hallmarking complaints, use the BIS CARE app.</p>
+  </div>
+</BaseLayout>

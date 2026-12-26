@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CompareTool from '../components/CompareTool.astro';
+---
+<BaseLayout title="Compare Gold Jewellery Quotations from 3 Jewellers | RateDekho"
+  description="Compare up to three gold jewellery quotations side by side: gold value, making charges, GST, final amount and the difference."
+  breadcrumbs={[{ name: 'Calculators', path: '/calculators/' }, { name: 'Compare quotations', path: '/compare-jewellery-quotes/' }]}>
+  <PageHeader title="Compare Jewellery Quotations" intro="A lower gold rate can hide a higher making charge. Compare the whole bill." />
+  <div class="container">
+    <CompareTool />
+  </div>
+  <div class="container prose">
+    <h2>For a fair comparison</h2>
+    <ul>
+      <li>Ask each jeweller for the same purity and a similar net gold weight.</li>
+      <li>Ask for stone weight and stone charges as separate lines.</li>
+      <li>Ask whether any wastage charge is included, and add it under other charges.</li>
+      <li>Get quotations on the same day, because rates change.</li>
+      <li>Check <a href="/gold-hallmarking-guide/">hallmarking</a> and buyback terms, which the price alone does not show.</li>
+    </ul>
+  </div>
+</BaseLayout>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Sources from '../components/Sources.astro';
+---
+<BaseLayout title="22K vs 24K Gold: Difference, Purity and Which to Buy | RateDekho"
+  description="22K gold is 916 fineness and 24K is nearly pure. Compare durability, jewellery use, price per gram and hallmark marks."
+  breadcrumbs={[{ name: 'Guides', path: '/guides/' }, { name: '22K vs 24K gold', path: '/22k-vs-24k-gold/' }]}>
+  <PageHeader title="22K vs 24K Gold" intro="The difference is how much of the metal is actually gold." />
+  <div class="container prose">
+    <h2>Side by side</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="22K and 24K compared"><table>
+      <thead><tr><th>Point</th><th>22K</th><th>24K</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Gold content</th><td>About 91.6%</td><td>About 99.5% to 99.9%</td></tr>
+        <tr><th scope="row">Typical mark</th><td>22K916</td><td>For example 24KS995</td></tr>
+        <tr><th scope="row">Hardness</th><td>Harder, because of alloy metals</td><td>Soft, bends and scratches easily</td></tr>
+        <tr><th scope="row">Common use</th><td>Jewellery</td><td>Coins and bars</td></tr>
+        <tr><th scope="row">Price per gram</th><td>Lower</td><td>Higher</td></tr>
+      </tbody>
+    </table></div>
+    <h2>Other grades you will see</h2>
+    <p>Hallmarked jewellery also comes in grades such as 18K750 (75% gold) and 14K585. Lower caratage costs less per gram and is usually tougher, which suits stone-set designs.</p>
+    <h2>Which should you choose?</h2>
+    <p>It depends on the purpose. For ornaments you will wear, a harder alloy is practical. Whichever you choose, pay the rate for that purity: 22K jewellery should not be billed at a 24K rate.</p>
+    <h2>Converting a rate by purity</h2>
+    <p>A theoretical 22K value is the 24K (999) price × 916 ÷ 999. Jewellers set their own 22K rate, so use the quoted one for a bill.</p>
+    <p>Next: <a href="/gold-jewellery-calculator/">calculate a jewellery price</a> or read the <a href="/gold-hallmarking-guide/">hallmarking guide</a>.</p>
+    <Sources items={[['BIS blog: hallmarking and purity grades', 'https://services.bis.gov.in/php/BIS_2.0/BISBlog/?p=560']]} />
+  </div>
+</BaseLayout>

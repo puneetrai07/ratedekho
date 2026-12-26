@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, isAdsenseConfigured, isAnalyticsConfigured } from '../config/site';
+import { formatDate } from '../lib/format';
+---
+<BaseLayout title="Privacy Policy | RateDekho" description="What RateDekho does and does not collect: no accounts, no identity or financial data, and calculator inputs stay in your browser."
+  breadcrumbs={[{ name: 'Privacy Policy', path: '/privacy-policy/' }]}>
+  <PageHeader title="Privacy Policy" intro={`Last updated ${formatDate(site.legalLastUpdated)}.`} />
+  <div class="container prose">
+    <p>This website is run by {site.operatorName}.</p>
+    <h2>What we do not collect</h2>
+    <p>There is no registration or login. We do not ask for Aadhaar, PAN, bank or card details, OTPs or identity documents.</p>
+    <h2>Calculator inputs</h2>
+    <p>Calculations happen in your browser. Inputs are not sent to us or saved by us. If you use Copy, Share or Print, the result goes where you choose to send it.</p>
+    <h2>Server logs</h2>
+    <p>Our hosting provider (such as Cloudflare) processes technical data like IP address, browser type and pages requested to deliver and protect the site, under its own privacy policy.</p>
+    <h2>Analytics</h2>
+    <p>{isAnalyticsConfigured ? 'We use Google Analytics, which sets cookies and collects usage data such as pages viewed, device type and approximate location.' : 'We do not currently use analytics scripts or analytics cookies.'}</p>
+    <h2>Advertising</h2>
+    <p>{isAdsenseConfigured
+      ? <Fragment>We show Google AdSense ads. Third-party vendors, including Google, use cookies to serve ads based on your visits to this and other websites. You can manage personalised ads in <a href="https://adssettings.google.com/" rel="noopener">Google Ads Settings</a> and read <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how Google uses data from partner sites</a>.</Fragment>
+      : 'We do not currently show third-party advertising. This policy will be updated before any is switched on.'}</p>
+    <h2>Affiliate and external links</h2>
+    <p>Other websites have their own privacy practices. Affiliate links, when present, are labelled, and the merchant may set cookies when you follow one.</p>
+    <h2>Email</h2>
+    <p>If you write to us, we use your address and message only to respond and keep a record of the issue.</p>
+    <h2>Your choices and questions</h2>
+    <p>You can block or delete cookies in your browser. To ask about or delete information you sent us, use the <a href="/contact/">contact page</a>. Material changes will be posted here.</p>
+  </div>
+</BaseLayout>

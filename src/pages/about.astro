@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+---
+<BaseLayout title="About RateDekho: Independent Gold Price Information" description="Who RateDekho is for, what it does, how rates are handled and how the site may earn money."
+  breadcrumbs={[{ name: 'About', path: '/about/' }]}>
+  <PageHeader title="About RateDekho" intro="Know the rate. Check the bill. Pay smarter." />
+  <div class="container prose">
+    <h2>What we do</h2>
+    <p>RateDekho helps people in India understand gold and silver prices, work out jewellery bills, estimate old gold and compare quotations.</p>
+    <h2>What we are not</h2>
+    <p>We are independent. We are not a government website, BIS, a bank or financial institution, a gold exchange or a jeweller. We do not sell or buy gold and do not give investment advice.</p>
+    <h2>How we treat rates</h2>
+    <p>A rate is published only when it has been checked by hand against a named source that may be republished, with its date and update time. When we do not have one, the site says so instead of showing a placeholder number.</p>
+    <h2>Calculations and privacy</h2>
+    <p>Calculators use fixed arithmetic formulas that run in your browser. What you type is not sent to us.</p>
+    <h2>Funding</h2>
+    <p>The site may in future show advertising or include clearly labelled affiliate links. See the <a href="/disclaimer/#affiliate-disclosure">affiliate disclosure</a>. Spotted an error? <a href="/contact/">Tell us</a>.</p>
+  </div>
+</BaseLayout>

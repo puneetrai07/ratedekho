@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Sources from '../components/Sources.astro';
+---
+<BaseLayout title="BIS Gold Hallmarking and HUID: How to Check | RateDekho"
+  description="The three BIS hallmark signs, purity grades, how to verify a HUID in the BIS CARE app, hallmarking fees and compensation for short purity."
+  breadcrumbs={[{ name: 'Guides', path: '/guides/' }, { name: 'Hallmarking guide', path: '/gold-hallmarking-guide/' }]}>
+  <PageHeader title="Gold Hallmarking Guide" intro="A hallmark is BIS's system for certifying the purity of a piece. Here is how to read and check one." />
+  <div class="container prose">
+    <h2>The three marks</h2>
+    <ol>
+      <li><strong>BIS logo</strong>, the standard mark.</li>
+      <li><strong>Purity and fineness</strong>, such as 22K916 or 18K750.</li>
+      <li><strong>HUID</strong>, a six-character letter-and-number code unique to the piece.</li>
+    </ol>
+    <h2>Check the HUID before paying</h2>
+    <ol>
+      <li>Install the government's BIS CARE app.</li>
+      <li>Choose "Verify HUID" and type the six characters.</li>
+      <li>Match the purity and article type shown with the piece in your hand and with the invoice.</li>
+    </ol>
+    <h2>Where it is mandatory</h2>
+    <p>Mandatory hallmarking has been rolled out district by district since June 2021. An amendment notified in November 2026 took the list to 398 districts. Coverage and exemptions change, so check the current BIS list for your district.</p>
+    <p>Mandatory grades include 14K, 18K, 20K, 22K, 23K and 24K, and 9K was added in July 2025.</p>
+    <h2>Hallmarking fee</h2>
+    <p>From September 2026, the fee that jewellers pay assaying centres for a gold article is ₹75, with a minimum per consignment. It is charged per article, not by weight. Taxes are extra.</p>
+    <h2>If purity is short</h2>
+    <p>Under Rule 49 of the BIS Rules, 2018, a buyer of a hallmarked article that is below the marked purity is entitled to compensation of twice the value of the shortfall for the weight sold, plus testing charges. Keep your invoice. You can also have jewellery tested at a BIS-recognised assaying and hallmarking centre for a fee.</p>
+    <p>Related: <a href="/22k-vs-24k-gold/">22K vs 24K gold</a> and <a href="/old-gold-calculator/">old gold value calculator</a>.</p>
+    <Sources items={[
+      ['BIS blog: hallmarking marks and HUID', 'https://services.bis.gov.in/php/BIS_2.0/BISBlog/?p=560'],
+      ['BIS FAQ: compensation for shortfall in purity', 'https://www.bis.gov.in/hallmarking-overview/hallmarking-faqs/mandatory/?lang=en'],
+      ['Akashvani News: revised hallmarking charges (September 2026)', 'https://newsonair.gov.in/bis-raises-hallmarking-charges-for-gold-articles/'],
+      ['Upstox News: order extending coverage to 398 districts (November 2026)', 'https://upstox.com/news/personal-finance/commodities/govt-amends-gold-jewellery-hallmarking-order-6-new-districts-added-check-state-wise-full-list/article-203229/'],
+      ['Lokmat Times: 9 carat added to mandatory hallmarking (July 2025)', 'https://www.lokmattimes.com/business/bis-makes-hallmarking-of-9-karat-gold-mandatory-1/amp'],
+    ]} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,10 @@
+---
+interface Props { id: string; label: string; hint?: string; value?: string; suffix?: string; name?: string }
+const { id, label, hint, value = '', suffix, name } = Astro.props;
+---
+<div class="field">
+  <label for={id}>{label}{suffix && <span class="suffix"> ({suffix})</span>}</label>
+  <input id={id} name={name ?? id} type="text" inputmode="decimal" autocomplete="off" value={value} aria-describedby={`${hint ? `${id}-hint ` : ''}${id}-error`} />
+  {hint && <p class="hint" id={`${id}-hint`}>{hint}</p>}
+  <p class="error" id={`${id}-error`}></p>
+</div>

@@ -1,0 +1,42 @@
+---
+import Logo from './Logo.astro';
+const links = [
+  { href: '/gold-rate/', label: 'Gold Rate' },
+  { href: '/silver-rate/', label: 'Silver Rate' },
+  { href: '/calculators/', label: 'Calculators' },
+  { href: '/guides/', label: 'Guides' },
+  { href: '/about/', label: 'About' },
+];
+const path = Astro.url.pathname;
+---
+<header class="site-header">
+  <div class="container header-row">
+    <Logo />
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span class="menu-icon" aria-hidden="true"></span> Menu
+    </button>
+    <nav id="site-nav" aria-label="Main">
+      <ul>
+        {links.map((l) => (
+          <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header')!;
+  const button = header.querySelector<HTMLButtonElement>('.menu-button')!;
+  header.dataset.js = 'true';
+  const setOpen = (open: boolean) => {
+    button.setAttribute('aria-expanded', String(open));
+    header.classList.toggle('is-open', open);
+  };
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('is-open')) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+</script>

@@ -1,0 +1,69 @@
+---
+import { rateProvider } from '../lib/rates/provider';
+import { findRate, priceMovement, isStale } from '../lib/rates/select';
+import { formatINR } from '../lib/calc/money';
+import { formatDateTime, formatDate } from '../lib/format';
+import { site } from '../config/site';
+import type { RateRecord } from '../lib/rates/types';
+
+interface Props { show?: 'all' | 'gold' | 'silver' }
+const { show = 'all' } = Astro.props;
+const { records } = await rateProvider.getRates();
+
+interface Card { title: string; unit: string; record?: RateRecord; derived?: boolean }
+const gold: Card[] = (['24K', '22K', '18K'] as const).map((p) => ({
+  title: `${p} Gold`, unit: 'per gram', record: findRate(records, 'gold', p),
+}));
+const silverGram = findRate(records, 'silver', undefined, 'gram');
+const silverKg = findRate(records, 'silver', undefined, 'kilogram');
+const silver: Card[] = [{ title: 'Silver', unit: 'per gram', record: silverGram }];
+if (show === 'silver') silver.push({ title: 'Silver', unit: 'per kilogram', record: silverKg });
+const cards = show === 'gold' ? gold : show === 'silver' ? silver : [...gold, ...silver];
+const hasAny = cards.some((c) => c.record);
+---
+{!hasAny && (
+  <p class="notice" role="status">
+    Live market rates are not currently connected. Enter a verified rate in the calculator to estimate your jewellery cost.
+  </p>
+)}
+<ul class:list={['grid', cards.length > 2 ? 'grid-4' : 'grid-2', cards.length === 3 && 'grid-3']}>
+  {cards.map(({ title, unit, record }) => {
+    const move = record ? priceMovement(record.price, record.previousPrice) : null;
+    return (
+      <li class="card rate-card">
+        <h3>{title} <span>{unit}</span></h3>
+        {record ? (
+          <Fragment>
+            <p class="rate-price">{formatINR(record.price)}</p>
+            <dl>
+              <div><dt>Previous rate</dt><dd>{record.previousPrice ? formatINR(record.previousPrice) : 'Not recorded'}</dd></div>
+              <div><dt>Movement</dt><dd class={move ? `move-${move.direction}` : ''}>
+                {move ? `${move.direction === 'up' ? '▲ Up' : move.direction === 'down' ? '▼ Down' : 'No change'} ${formatINR(Math.abs(move.change))} (${move.percent > 0 ? '+' : ''}${move.percent}%)` : 'Not available'}
+              </dd></div>
+              <div><dt>Rate date</dt><dd>{formatDate(record.effectiveDate)}</dd></div>
+              <div><dt>Last updated</dt><dd><time datetime={record.lastUpdated}>{formatDateTime(record.lastUpdated)}</time></dd></div>
+              <div><dt>Source</dt><dd><a href={record.sourceUrl} rel="nofollow noopener" target="_blank">{record.sourceName}</a></dd></div>
+              <div><dt>Type</dt><dd>{record.type === 'official-benchmark' ? 'Official benchmark' : 'Indicative'}, {record.includesGst ? 'includes' : 'excludes'} GST</dd></div>
+            </dl>
+            <p class="stale-warning" data-updated={record.lastUpdated} data-stale-hours={site.rates.staleAfterHours} hidden={!isStale(record.lastUpdated, site.rates.staleAfterHours)}>
+              This rate may be out of date. Confirm it before you rely on it.
+            </p>
+          </Fragment>
+        ) : (
+          <Fragment>
+            <p class="rate-price unavailable">Not available</p>
+            <p class="muted">No verified rate has been published, so there is no previous rate, movement, update time or source to show.</p>
+          </Fragment>
+        )}
+      </li>
+    );
+  })}
+</ul>
+{hasAny && <p class="muted">Rates are entered by hand from the named source. They are not a live feed and may differ from your jeweller's rate.</p>}
+<script>
+  // Pages are built in advance, so staleness is re-checked in the visitor's browser.
+  document.querySelectorAll<HTMLElement>('.stale-warning').forEach((el) => {
+    const age = Date.now() - new Date(el.dataset.updated!).getTime();
+    el.hidden = age <= Number(el.dataset.staleHours) * 3_600_000;
+  });
+</script>

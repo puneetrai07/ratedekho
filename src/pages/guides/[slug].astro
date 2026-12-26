@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import AffiliateProducts from '../../components/AffiliateProducts.astro';
+import { getArticles } from '../../lib/guides';
+import { formatDate } from '../../lib/format';
+import { site } from '../../config/site';
+
+export async function getStaticPaths() {
+  return (await getArticles()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, seoTitle, description, published, updated, sources } = entry.data;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = [{
+  '@context': 'https://schema.org', '@type': 'Article', headline: title, description,
+  datePublished: published.toISOString().slice(0, 10), dateModified: updated.toISOString().slice(0, 10),
+  mainEntityOfPage: url, image: new URL('/og-image.png', Astro.site).href,
+  author: { '@type': 'Organization', name: site.name }, publisher: { '@type': 'Organization', name: site.name },
+}];
+---
+<BaseLayout title={seoTitle} description={description} ogType="article" jsonLd={jsonLd}
+  breadcrumbs={[{ name: 'Guides', path: '/guides/' }, { name: title, path: Astro.url.pathname }]}>
+  <article class="container prose">
+    <h1>{title}</h1>
+    <p class="article-meta">Updated {formatDate(updated.toISOString())} · {site.name}</p>
+    <Content />
+    {sources.length > 0 && (
+      <section class="sources">
+        <h2>Sources</h2>
+        <ul>{sources.map((s) => <li><a href={s.url} rel="noopener" target="_blank">{s.title}</a></li>)}</ul>
+      </section>
+    )}
+  </article>
+  <AdSlot slot="inArticle" />
+  <AffiliateProducts />
+</BaseLayout>

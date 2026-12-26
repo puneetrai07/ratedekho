@@ -1,0 +1,62 @@
+---
+import Field from './Field.astro';
+---
+<div class="calc" id="making-calc">
+  <form class="card calc-form" novalidate>
+    <h2>Making charges calculator</h2>
+    <Field id="mc-weight" name="weight" label="Net gold weight" suffix="grams" />
+    <Field id="mc-rate" name="rate" label="Gold rate per gram" suffix="₹" />
+    <div class="field">
+      <label for="mc-type">Charge quoted as</label>
+      <select id="mc-type" name="type">
+        <option value="percent">Percentage of gold value</option>
+        <option value="perGram">Amount per gram</option>
+        <option value="flat">Flat amount</option>
+      </select>
+    </div>
+    <Field id="mc-value" name="value" label="Quoted charge" />
+    <button type="reset" class="btn btn-secondary">Reset</button>
+  </form>
+  <section class="card result">
+    <h2>Making charge</h2>
+    <p class="total" aria-live="polite" data-out="amount">—</p>
+    <p class="muted">Before GST. The same charge written three ways:</p>
+    <dl class="lines">
+      <div><dt>As a percentage of gold value</dt><dd data-out="pct">—</dd></div>
+      <div><dt>As an amount per gram</dt><dd data-out="pg">—</dd></div>
+      <div><dt>As a flat amount</dt><dd data-out="flat">—</dd></div>
+      <div><dt>Gold value</dt><dd data-out="gold">—</dd></div>
+    </dl>
+  </section>
+</div>
+<script>
+  import { makingChargeAmount, type MakingType } from '../lib/calc/jewellery';
+  import { formatINR, round2, LIMITS } from '../lib/calc/money';
+  import { readField, trackTouched, clearTouched, setText } from '../scripts/dom';
+
+  const root = document.getElementById('making-calc')!;
+  const form = root.querySelector('form')!;
+  function update() {
+    const type = new FormData(form).get('type') as MakingType;
+    const weight = readField(form, 'weight', { label: 'weight', required: true, positive: true, max: LIMITS.grams });
+    const rate = readField(form, 'rate', { label: 'gold rate', required: true, positive: true, max: LIMITS.ratePerGram });
+    const value = readField(form, 'value', { label: 'making charge', required: true, max: type === 'percent' ? LIMITS.percent : LIMITS.rupees });
+    if (![weight, rate, value].every((f) => f.ok)) {
+      ['amount', 'pct', 'pg', 'flat', 'gold'].forEach((k) => setText(root, k, '—'));
+      return;
+    }
+    const gold = round2(weight.value * rate.value);
+    const amount = makingChargeAmount(type, value.value, weight.value, gold);
+    setText(root, 'amount', formatINR(amount));
+    setText(root, 'pct', `${round2((amount / gold) * 100)}%`);
+    setText(root, 'pg', `${formatINR(amount / weight.value)} / g`);
+    setText(root, 'flat', formatINR(amount));
+    setText(root, 'gold', formatINR(gold));
+  }
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('reset', () => window.setTimeout(() => { clearTouched(form); update(); }));
+  trackTouched(form, update);
+  update();
+</script>

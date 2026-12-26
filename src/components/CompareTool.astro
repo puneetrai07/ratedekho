@@ -1,0 +1,171 @@
+---
+import Field from './Field.astro';
+import ResultActions from './ResultActions.astro';
+import { site } from '../config/site';
+const gst = site.tax.jewelleryGstPercent;
+const stores = [1, 2, 3];
+---
+<div id="compare" data-gst={gst}>
+  <form novalidate class="no-print">
+    <div class="grid grid-3">
+      {stores.map((n) => (
+        <fieldset class="card quote" data-quote={n}>
+          <legend>Quotation {n}</legend>
+          <div class="field">
+            <label for={`q${n}-name`}>Jeweller name</label>
+            <input id={`q${n}-name`} name="name" type="text" maxlength="40" autocomplete="off" placeholder={`Jeweller ${n}`} />
+          </div>
+          <div class="field">
+            <label for={`q${n}-purity`}>Gold purity</label>
+            <select id={`q${n}-purity`} name="purity"><option>24K</option><option selected>22K</option><option>18K</option><option>14K</option></select>
+          </div>
+          <Field id={`q${n}-weight`} name="weight" label="Gross weight" suffix="g" />
+          <Field id={`q${n}-nongold`} name="nonGold" label="Stone weight" suffix="g, optional" />
+          <Field id={`q${n}-rate`} name="rate" label="Gold rate per gram" suffix="₹" />
+          <div class="field">
+            <label for={`q${n}-type`}>Making charges as</label>
+            <select id={`q${n}-type`} name="makingType"><option value="percent">% of gold value</option><option value="perGram">₹ per gram</option><option value="flat">Flat ₹</option></select>
+          </div>
+          <Field id={`q${n}-making`} name="making" label="Making charge value" />
+          <Field id={`q${n}-other`} name="other" label="Other charges" suffix="₹" />
+          <label class="toggle"><input type="checkbox" name="gst" checked /> Add GST at {gst}%</label>
+        </fieldset>
+      ))}
+    </div>
+    <p><button type="reset" class="btn btn-secondary">Reset all</button></p>
+  </form>
+
+  <section class="card compare-result" aria-labelledby="cmp-title">
+    <h2 id="cmp-title">Comparison</h2>
+    <p data-status class="empty" aria-live="polite">Fill in weight and rate for at least two quotations.</p>
+    <div data-results hidden>
+      <ul class="notice warn" data-mismatch hidden></ul>
+      <p data-headline class="headline"></p>
+      <ul class="bars" data-bars></ul>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Comparison table">
+        <table><thead data-head></thead><tbody data-body></tbody></table>
+      </div>
+      <p class="muted">A comparison is only valid when purity, weight, stone content and other terms are equivalent. The lowest estimate is not automatically the best purchase: check hallmarking, design, workmanship, and buyback and exchange terms.</p>
+    </div>
+    <ResultActions />
+  </section>
+</div>
+
+<script>
+  import { compareQuotes, type Quote } from '../lib/calc/compare';
+  import type { MakingType } from '../lib/calc/jewellery';
+  import { formatINR, formatGrams, LIMITS } from '../lib/calc/money';
+  import { readField, trackTouched, clearTouched, bindActions } from '../scripts/dom';
+
+  const root = document.getElementById('compare')!;
+  const form = root.querySelector('form')!;
+  const gstPercent = Number(root.dataset.gst);
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  let summary: string | null = null;
+
+  // Build elements with textContent so typed names can never run as code.
+  const el = (tag: string, text = '', className = '') => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+
+  function readQuote(box: HTMLElement, n: number): { quote: Quote | null; started: boolean; label: string } {
+    const get = (name: string) => box.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+    const label = get('name').value.trim() || `Jeweller ${n}`;
+    const makingType = get('makingType').value as MakingType;
+    const weight = readField(box, 'weight', { label: 'weight', required: true, positive: true, max: LIMITS.grams });
+    const nonGold = readField(box, 'nonGold', { label: 'stone weight', max: LIMITS.grams }, (v) =>
+      !weight.empty && v > weight.value ? 'Stone weight cannot be more than gross weight.' : null);
+    const rate = readField(box, 'rate', { label: 'gold rate', required: true, positive: true, max: LIMITS.ratePerGram });
+    const making = readField(box, 'making', { label: 'making charge', max: makingType === 'percent' ? LIMITS.percent : LIMITS.rupees });
+    const other = readField(box, 'other', { label: 'other charges', max: LIMITS.rupees });
+    const fields = [weight, nonGold, rate, making, other];
+    const started = fields.some((f) => !f.empty);
+    if (!fields.every((f) => f.ok)) return { quote: null, started, label };
+    return {
+      started, label,
+      quote: {
+        name: label, purity: get('purity').value, grossWeight: weight.value, nonGoldWeight: nonGold.value,
+        ratePerGram: rate.value, makingType, makingValue: making.value, otherCharges: other.value,
+        includeGst: get('gst').checked, gstPercent,
+      },
+    };
+  }
+
+  function update() {
+    const read = [...root.querySelectorAll<HTMLElement>('[data-quote]')].map((b, i) => readQuote(b, i + 1));
+    const ready = read.flatMap((r) => (r.quote ? [r.quote] : []));
+    const skipped = read.filter((r) => r.started && !r.quote).map((r) => r.label);
+    const status = $('[data-status]');
+    if (ready.length < 2) {
+      summary = null;
+      $('[data-results]').hidden = true;
+      status.hidden = false;
+      status.textContent = skipped.length ? `Complete or correct: ${skipped.join(', ')}.` : 'Fill in weight and rate for at least two quotations.';
+      return;
+    }
+    status.hidden = skipped.length === 0;
+    status.textContent = skipped.length ? `Not included until completed or corrected: ${skipped.join(', ')}.` : '';
+    $('[data-results]').hidden = false;
+
+    const { quotes, mismatches } = compareQuotes(ready);
+    const warn = $('[data-mismatch]');
+    warn.hidden = mismatches.length === 0;
+    warn.replaceChildren(el('li', 'These quotations are not like-for-like:'), ...mismatches.map((m) => el('li', m)));
+
+    const lowest = quotes.filter((q) => q.isLowest).map((q) => q.name);
+    const highest = Math.max(...quotes.map((q) => q.result.total));
+    const spread = Math.max(...quotes.map((q) => q.differenceFromLowest));
+    const headline = spread === 0
+      ? 'All estimates are equal.'
+      : `Lowest estimated quotation: ${lowest.join(' and ')}. Gap to the highest: ${formatINR(spread)}.`;
+    $('[data-headline]').textContent = headline;
+
+    $('[data-bars]').replaceChildren(...quotes.map((q) => {
+      const li = el('li', '', q.isLowest ? 'lowest' : '');
+      const bar = el('span', '', 'bar');
+      bar.style.width = `${highest ? (q.result.total / highest) * 100 : 0}%`;
+      li.append(el('span', `${q.name}: ${formatINR(q.result.total)}`), bar);
+      return li;
+    }));
+
+    const headRow = el('tr');
+    headRow.append(el('th', 'Item'), ...quotes.map((q) => el('th', q.name)));
+    $('[data-head]').replaceChildren(headRow);
+    const rows: [string, (q: (typeof quotes)[number]) => string][] = [
+      ['Purity', (q) => q.purity],
+      ['Net gold weight', (q) => formatGrams(q.result.netWeight)],
+      ['Total gold value', (q) => formatINR(q.result.goldValue)],
+      ['Total making charges', (q) => formatINR(q.result.makingCharges)],
+      ['Other charges', (q) => formatINR(q.result.otherCharges)],
+      ['Total taxes (GST)', (q) => formatINR(q.result.gst)],
+      ['Final amount', (q) => formatINR(q.result.total)],
+      ['Per gram of net gold', (q) => formatINR(q.costPerNetGram)],
+      ['Above lowest by', (q) => (q.differenceFromLowest === 0 ? '—' : formatINR(q.differenceFromLowest))],
+    ];
+    $('[data-body]').replaceChildren(...rows.map(([title, pick]) => {
+      const tr = el('tr');
+      const th = el('th', title);
+      th.setAttribute('scope', 'row');
+      tr.append(th, ...quotes.map((q) => el('td', pick(q))));
+      return tr;
+    }));
+
+    summary = [
+      'RateDekho quotation comparison',
+      ...quotes.map((q) => `${q.name}: ${formatINR(q.result.total)} (${q.purity}, ${formatGrams(q.result.netWeight)} net, making ${formatINR(q.result.makingCharges)}, GST ${formatINR(q.result.gst)})`),
+      headline, ...mismatches,
+      'Valid only if purity, weight, stones and terms match. Lowest is not automatically best.',
+    ].join('\n');
+  }
+
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('reset', () => window.setTimeout(() => { clearTouched(form); update(); }));
+  trackTouched(form, update);
+  bindActions(root.querySelector<HTMLElement>('.compare-result')!, () => summary);
+  update();
+</script>

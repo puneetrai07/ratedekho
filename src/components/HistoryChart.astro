@@ -1,0 +1,35 @@
+---
+import { rateProvider } from '../lib/rates/provider';
+import { formatINR } from '../lib/calc/money';
+import { formatDate } from '../lib/format';
+interface Props { metal: 'gold' | 'silver'; purity: string; label: string }
+const { metal, purity, label } = Astro.props;
+const { records, history } = await rateProvider.getRates();
+const byDate = new Map<string, number>();
+for (const r of [...history, ...records]) {
+  if (r.metal === metal && r.purity === purity && r.unit === 'gram' && !r.city) byDate.set(r.effectiveDate, r.price);
+}
+const points = [...byDate].sort(([a], [b]) => a.localeCompare(b)).slice(-60);
+const prices = points.map(([, p]) => p);
+const min = Math.min(...prices);
+const max = Math.max(...prices);
+const t0 = points.length ? Date.parse(points[0]![0]) : 0;
+const span = points.length > 1 ? Date.parse(points.at(-1)![0]) - t0 : 1;
+const xy = points.map(([d, p]) => `${(10 + ((Date.parse(d) - t0) / span) * 580).toFixed(1)},${(max === min ? 90 : 165 - ((p - min) / (max - min)) * 150).toFixed(1)}`);
+---
+{points.length >= 2 ? (
+  <figure class="card chart">
+    <figcaption>{label}: {formatDate(points[0]![0])} to {formatDate(points.at(-1)![0])}. Low {formatINR(min)}, high {formatINR(max)} per gram.</figcaption>
+    <svg viewBox="0 0 600 180" role="img" aria-label={`Line chart of ${label} rates`}>
+      <polyline points={xy.join(' ')} fill="none" stroke="#a9760c" stroke-width="3" stroke-linejoin="round" />
+      {xy.map((p) => <circle cx={p.split(',')[0]} cy={p.split(',')[1]} r="3.5" fill="#0f1e36" />)}
+    </svg>
+    <details>
+      <summary>Show figures</summary>
+      <table><thead><tr><th>Date</th><th>Rate per gram</th></tr></thead>
+        <tbody>{points.map(([d, p]) => <tr><td>{formatDate(d)}</td><td>{formatINR(p)}</td></tr>)}</tbody></table>
+    </details>
+  </figure>
+) : (
+  <p class="empty">A price history chart appears here after at least two dated, verified {label} rates have been recorded. No illustrative or made-up trend is shown.</p>
+)}

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { getArticles, topicGuides } from '../../lib/guides';
+import { formatDate } from '../../lib/format';
+const articles = await getArticles();
+---
+<BaseLayout title="Gold Buying Guides: Purity, GST, Hallmarks and Bills | RateDekho"
+  description="Plain-English guides to gold purity, making charges, BIS hallmarking, GST and working out a jewellery or old gold value."
+  breadcrumbs={[{ name: 'Guides', path: '/guides/' }]}>
+  <PageHeader title="Guides" intro="Understand the bill before you stand at the counter." />
+  <div class="container">
+    <h2>Basics</h2>
+    <ul class="grid grid-3">
+      {topicGuides.map((g) => <li class="card tool-card"><h3><a href={g.href}>{g.title}</a></h3><p>{g.text}</p></li>)}
+    </ul>
+    <h2>Articles</h2>
+    <ul class="grid grid-2">
+      {articles.map((a) => (
+        <li class="card tool-card"><h3><a href={`/guides/${a.id}/`}>{a.data.title}</a></h3><p>{a.data.description}</p><span class="article-meta">Updated {formatDate(a.data.updated.toISOString())}</span></li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>

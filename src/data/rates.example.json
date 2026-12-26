@@ -1,0 +1,20 @@
+{
+  "_readme": "FORMAT EXAMPLE ONLY. The number 1111 is not a real price. Do not copy it onto your site.",
+  "records": [
+    {
+      "metal": "gold",
+      "purity": "22K",
+      "unit": "gram",
+      "city": null,
+      "price": 1111,
+      "previousPrice": null,
+      "includesGst": false,
+      "type": "indicative",
+      "sourceName": "Name of the source you are permitted to publish",
+      "sourceUrl": "https://example.com/the-page-you-checked",
+      "effectiveDate": "2000-01-01",
+      "lastUpdated": "2000-01-01T11:00:00+05:30"
+    }
+  ],
+  "history": []
+}

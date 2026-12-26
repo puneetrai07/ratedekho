@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import JewelleryCalculator from '../components/JewelleryCalculator.astro';
+import AdSlot from '../components/AdSlot.astro';
+import AffiliateProducts from '../components/AffiliateProducts.astro';
+---
+<BaseLayout title="Gold Jewellery Price Calculator with Making Charges & GST | RateDekho"
+  description="Calculate a gold jewellery bill from weight, rate per gram, making charges, stone weight and 3% GST. Instant, free and private."
+  breadcrumbs={[{ name: 'Calculators', path: '/calculators/' }, { name: 'Jewellery price', path: '/gold-jewellery-calculator/' }]}>
+  <PageHeader title="Gold Jewellery Price Calculator" intro="Enter what the jeweller quoted and see every line of the bill." />
+  <div class="container"><JewelleryCalculator /></div>
+  <AdSlot slot="belowCalculator" />
+  <div class="container prose">
+    <h2>How the estimate is worked out</h2>
+    <ul>
+      <li>Net gold weight = gross weight − non-gold weight.</li>
+      <li>Gold value = net gold weight × rate per gram.</li>
+      <li>Making charges follow the method you choose.</li>
+      <li>Subtotal = gold value + making charges + additional charges.</li>
+      <li>GST is applied to the subtotal, following the <a href="https://cbic-gst.gov.in/hindi/sectoral-faq.html" rel="noopener" target="_blank">CBIC sectoral FAQ</a>.</li>
+    </ul>
+    <p>Read the <a href="/guides/how-to-calculate-gold-jewellery-price/">worked example</a>, learn about <a href="/gold-making-charges/">making charges</a> and <a href="/guides/gst-on-gold-jewellery/">GST</a>, or <a href="/compare-jewellery-quotes/">compare quotations</a>.</p>
+  </div>
+  <AffiliateProducts />
+</BaseLayout>

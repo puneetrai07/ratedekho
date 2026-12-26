@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import OldGoldCalculator from '../components/OldGoldCalculator.astro';
+---
+<BaseLayout title="Old Gold Value Calculator: Estimate Selling or Exchange Price | RateDekho"
+  description="Estimate the selling or exchange value of old gold from purity, net weight, reference price and your own deduction assumptions."
+  breadcrumbs={[{ name: 'Calculators', path: '/calculators/' }, { name: 'Old gold value', path: '/old-gold-calculator/' }]}>
+  <PageHeader title="Old Gold Value Calculator" intro="Walk into the shop with your own estimate." />
+  <div class="container"><OldGoldCalculator /></div>
+  <div class="container prose">
+    <h2>Read this before you rely on the figure</h2>
+    <p>This is arithmetic on the values you enter. A buyer will test purity, remove stones and other material, and apply their own policy.</p>
+    <p>See <a href="/guides/how-to-calculate-old-gold-value/">how old gold value is calculated</a> and <a href="/gold-hallmarking-guide/">what a hallmark tells you</a>.</p>
+  </div>
+</BaseLayout>

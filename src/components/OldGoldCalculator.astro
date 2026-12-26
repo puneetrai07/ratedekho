@@ -1,0 +1,109 @@
+---
+import Field from './Field.astro';
+import ResultActions from './ResultActions.astro';
+import { FINENESS } from '../lib/calc/purity';
+---
+<div class="calc" id="old-calc">
+  <form class="card calc-form no-print" novalidate>
+    <h2>Your old gold</h2>
+    <div class="field">
+      <label for="og-purity">Gold purity</label>
+      <select id="og-purity" name="purity">
+        {Object.entries(FINENESS).sort((a, b) => b[1] - a[1]).map(([k, f]) => <option value={k} selected={k === '22K'}>{k} ({f} fineness)</option>)}
+        <option value="custom">Custom fineness</option>
+      </select>
+    </div>
+    <div data-custom hidden><Field id="og-fineness" name="fineness" label="Fineness" suffix="parts per 1000" hint="Use the figure from a purity test, for example 875." /></div>
+    <Field id="og-weight" name="weight" label="Net gold weight" suffix="grams" hint="Weight without stones and other non-gold parts." />
+    <Field id="og-rate" name="rate" label="Reference gold price per gram" suffix="₹" />
+    <fieldset>
+      <legend>This reference price is for</legend>
+      <label class="toggle"><input type="radio" name="basis" value="same" checked /> the same purity as my gold</label>
+      <label class="toggle"><input type="radio" name="basis" value="24K" /> 24K gold (adjust it for my purity)</label>
+    </fieldset>
+    <Field id="og-percent" name="percent" label="Jeweller deduction" suffix="%, optional" hint="Ask the buyer. There is no universal percentage." />
+    <Field id="og-other" name="other" label="Other deductions" suffix="₹, optional" hint="For example testing or melting charges." />
+    <button type="reset" class="btn btn-secondary">Reset</button>
+  </form>
+
+  <section class="card result" aria-labelledby="og-result-title">
+    <h2 id="og-result-title">Estimated exchange / selling value</h2>
+    <p class="total" aria-live="polite" data-out="value">—</p>
+    <p class="muted" data-out="status">Enter weight and reference price.</p>
+    <dl class="lines">
+      <div><dt>Purity used</dt><dd data-out="purity">—</dd></div>
+      <div><dt>Net gold weight</dt><dd data-out="net">—</dd></div>
+      <div><dt>Rate applied per gram</dt><dd data-out="rate">—</dd></div>
+      <div><dt>Estimated gross gold value</dt><dd data-out="gross">—</dd></div>
+      <div><dt>Percentage deduction</dt><dd data-out="pd">—</dd></div>
+      <div><dt>Other deductions</dt><dd data-out="od">—</dd></div>
+      <div><dt>Estimated total deductions</dt><dd data-out="td">—</dd></div>
+      <div class="grand"><dt>Estimated value</dt><dd data-out="value2">—</dd></div>
+    </dl>
+    <p class="notice">Actual offers depend on purity testing, stones, solder, melting loss, the jeweller's policy and other conditions. You may not receive this amount.</p>
+    <ResultActions />
+  </section>
+</div>
+
+<script>
+  import { calculateOldGold } from '../lib/calc/oldGold';
+  import { FINENESS } from '../lib/calc/purity';
+  import { formatINR, formatGrams, LIMITS } from '../lib/calc/money';
+  import { readField, trackTouched, clearTouched, setText, bindActions } from '../scripts/dom';
+
+  const root = document.getElementById('old-calc')!;
+  const form = root.querySelector('form')!;
+  const keys = ['value', 'value2', 'purity', 'net', 'rate', 'gross', 'pd', 'od', 'td'];
+  let summary: string | null = null;
+
+  function update() {
+    const data = new FormData(form);
+    const choice = String(data.get('purity'));
+    const custom = choice === 'custom';
+    root.querySelector<HTMLElement>('[data-custom]')!.hidden = !custom;
+    const fineness = custom ? readField(form, 'fineness', { label: 'fineness', required: true, positive: true, max: 1000 }) : { value: FINENESS[choice]!, ok: true, empty: false };
+    const weight = readField(form, 'weight', { label: 'weight', required: true, positive: true, max: LIMITS.grams });
+    const rate = readField(form, 'rate', { label: 'reference price', required: true, positive: true, max: LIMITS.ratePerGram });
+    const percent = readField(form, 'percent', { label: 'deduction', max: LIMITS.percent });
+    const other = readField(form, 'other', { label: 'other deductions', max: LIMITS.rupees });
+    const fields = [fineness, weight, rate, percent, other];
+
+    if (!fields.every((f) => f.ok)) {
+      summary = null;
+      keys.forEach((k) => setText(root, k, '—'));
+      setText(root, 'status', fields.some((f) => !f.ok && !f.empty) ? 'Fix the highlighted fields.' : 'Enter weight and reference price.');
+      return;
+    }
+
+    const basis = data.get('basis') === '24K' ? '24K' : 'same';
+    const r = calculateOldGold({
+      netWeight: weight.value, ratePerGram: rate.value, fineness: fineness.value, rateBasis: basis,
+      deductionPercent: percent.value, otherDeductions: other.value,
+    });
+    const purity = custom ? `${fineness.value} fineness` : choice;
+    setText(root, 'value', formatINR(r.estimatedValue));
+    setText(root, 'value2', formatINR(r.estimatedValue));
+    setText(root, 'status', r.deductionsExceedValue ? 'Your deductions are larger than the gold value. Please check them.' : basis === '24K' ? '24K price adjusted as price × fineness ÷ 999.' : 'Reference price used as entered.');
+    setText(root, 'purity', purity);
+    setText(root, 'net', formatGrams(weight.value));
+    setText(root, 'rate', formatINR(r.effectiveRate));
+    setText(root, 'gross', formatINR(r.grossValue));
+    setText(root, 'pd', formatINR(r.percentDeduction));
+    setText(root, 'od', formatINR(r.otherDeductions));
+    setText(root, 'td', formatINR(r.totalDeductions));
+    summary = [
+      'RateDekho old gold estimate', `Purity: ${purity}`, `Net weight: ${formatGrams(weight.value)}`,
+      `Rate applied: ${formatINR(r.effectiveRate)} per gram`, `Gross value: ${formatINR(r.grossValue)}`,
+      `Deductions: ${formatINR(r.totalDeductions)}`, `Estimated value: ${formatINR(r.estimatedValue)}`,
+      'Estimate only. Actual offers depend on testing and buyer policy.',
+    ].join('\n');
+  }
+
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('reset', () => window.setTimeout(() => { clearTouched(form); update(); }));
+  trackTouched(form, update);
+  bindActions(root, () => summary);
+  update();
+</script>

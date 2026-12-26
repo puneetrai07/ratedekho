@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ToolGrid from '../components/ToolGrid.astro';
+---
+<BaseLayout title="Free Gold Calculators: Price, Old Gold, Making Charges | RateDekho"
+  description="Four free gold calculators: jewellery price, old gold value, making charges and a three-way jeweller quotation comparison."
+  breadcrumbs={[{ name: 'Calculators', path: '/calculators/' }]}>
+  <PageHeader title="Gold calculators" intro="Free to use, no sign-up. What you type stays in your browser." />
+  <div class="container"><h2 class="sr-only">Choose a calculator</h2><ToolGrid /></div>
+</BaseLayout>

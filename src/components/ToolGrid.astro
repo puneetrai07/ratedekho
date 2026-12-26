@@ -1,0 +1,17 @@
+---
+const tools = [
+  { href: '/gold-jewellery-calculator/', title: 'Jewellery Price Calculator', text: 'Weight, rate, making charges and GST, added up line by line.', cta: 'Calculate a bill' },
+  { href: '/old-gold-calculator/', title: 'Old Gold Value Calculator', text: 'Estimate what old gold is worth after your own deduction assumptions.', cta: 'Estimate value' },
+  { href: '/gold-making-charges/#calculator', title: 'Making Charges Calculator', text: 'See a percentage, per-gram or flat charge in rupees and compare them.', cta: 'Check a charge' },
+  { href: '/compare-jewellery-quotes/', title: 'Compare Jewellery Quotations', text: 'Put up to three jewellers side by side and see where the gap comes from.', cta: 'Compare quotes' },
+];
+---
+<ul class="grid grid-4">
+  {tools.map((t) => (
+    <li class="card tool-card">
+      <h3><a href={t.href}>{t.title}</a></h3>
+      <p>{t.text}</p>
+      <span class="card-cta" aria-hidden="true">{t.cta} →</span>
+    </li>
+  ))}
+</ul>

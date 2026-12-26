@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+---
+<BaseLayout title="Disclaimer and Affiliate Disclosure | RateDekho" description="RateDekho is independent. Read the limits of its rates and estimates, and how affiliate links are disclosed."
+  breadcrumbs={[{ name: 'Disclaimer', path: '/disclaimer/' }]}>
+  <PageHeader title="Disclaimer" intro="Please read this before relying on any figure on this site." />
+  <div class="container prose">
+    <h2>Independence</h2>
+    <p>RateDekho is an independent informational website. It is not a government website, financial institution, gold exchange, assaying centre or jeweller, and is not affiliated with BIS, CBIC, IBJA or any jeweller.</p>
+    <h2>Rates</h2>
+    <p>Published rates are entered manually from the named source. They can be delayed, mistaken or different in your city or shop. They are not live trading prices.</p>
+    <h2>Estimates</h2>
+    <p>Calculator results depend entirely on what you enter and on stated assumptions. Actual bills and buying offers can differ.</p>
+    <h2>No investment advice</h2>
+    <p>Nothing here predicts prices or returns, or recommends buying or selling.</p>
+    <h2 id="affiliate-disclosure">Affiliate disclosure</h2>
+    <p>Some pages may carry affiliate links. If you buy through one, we may earn a commission at no extra cost to you. Such links are labelled where they appear and do not change how calculators work. Sponsored listings or partnerships, if any, will be labelled too.</p>
+  </div>
+</BaseLayout>

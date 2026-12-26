@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../config/site';
+import { formatDate } from '../lib/format';
+---
+<BaseLayout title="Terms and Conditions | RateDekho" description="The terms for using RateDekho's information pages and gold calculators."
+  breadcrumbs={[{ name: 'Terms', path: '/terms/' }]}>
+  <PageHeader title="Terms and Conditions" intro={`Last updated ${formatDate(site.legalLastUpdated)}.`} />
+  <div class="container prose">
+    <p>By using this website, run by {site.operatorName}, you accept these terms. If you do not agree, please do not use it.</p>
+    <h2>Information service only</h2>
+    <p>Content and calculator results are general information and estimates. They are not an offer, quotation, invoice, valuation certificate, or financial, tax or legal advice.</p>
+    <h2>Your responsibility</h2>
+    <p>Verify rates, purity, weight, charges and taxes with the seller and official sources before any transaction.</p>
+    <h2>Acceptable use</h2>
+    <p>Do not attempt to disrupt the site, misuse it for unlawful purposes, or present it or its results as an official certificate.</p>
+    <h2>Content ownership</h2>
+    <p>Site text and design belong to the operator unless stated otherwise. Short quotations with a link are welcome. Third-party names and trademarks belong to their owners, and mentioning them implies no endorsement.</p>
+    <h2>External links</h2>
+    <p>We do not control other websites and are not responsible for their content or services.</p>
+    <h2>Liability</h2>
+    <p>The site is provided "as is". To the extent the law allows, we are not liable for loss arising from reliance on it. Nothing here limits rights that cannot be limited by law.</p>
+    <h2>Changes and law</h2>
+    <p>We may update the site and these terms. These terms are governed by the laws of India.</p>
+    <p>See also the <a href="/disclaimer/">disclaimer</a> and <a href="/privacy-policy/">privacy policy</a>.</p>
+  </div>
+</BaseLayout>

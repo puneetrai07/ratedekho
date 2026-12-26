@@ -1,0 +1,44 @@
+---
+import { site } from '../config/site';
+const columns = [
+  { title: 'Calculators', links: [
+    ['/gold-jewellery-calculator/', 'Jewellery price'],
+    ['/old-gold-calculator/', 'Old gold value'],
+    ['/gold-making-charges/', 'Making charges'],
+    ['/compare-jewellery-quotes/', 'Compare quotations'],
+  ] },
+  { title: 'Useful links', links: [
+    ['/gold-rate/', 'Gold rate today'],
+    ['/silver-rate/', 'Silver rate'],
+    ['/22k-vs-24k-gold/', '22K vs 24K gold'],
+    ['/gold-hallmarking-guide/', 'Hallmarking guide'],
+    ['/guides/', 'All guides'],
+  ] },
+  { title: 'RateDekho', links: [
+    ['/about/', 'About'],
+    ['/contact/', 'Contact'],
+    ['/privacy-policy/', 'Privacy Policy'],
+    ['/terms/', 'Terms and Conditions'],
+    ['/disclaimer/', 'Disclaimer'],
+    ['/disclaimer/#affiliate-disclosure', 'Affiliate disclosure'],
+  ] },
+];
+---
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <p class="footer-brand">{site.name}</p>
+      <p>{site.tagline}</p>
+      <p>An independent information website. Not a government body, financial institution, gold exchange or jeweller.</p>
+    </div>
+    {columns.map((c) => (
+      <nav aria-label={c.title}>
+        <p class="footer-title">{c.title}</p>
+        <ul>{c.links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul>
+      </nav>
+    ))}
+  </div>
+  <div class="container footer-note">
+    <p>© {new Date().getFullYear()} {site.name}. Calculator results are estimates, not quotations, invoices or advice.</p>
+  </div>
+</footer>

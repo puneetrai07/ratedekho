@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RateCards from '../components/RateCards.astro';
+import ToolGrid from '../components/ToolGrid.astro';
+import { getArticles, topicGuides } from '../lib/guides';
+import { site } from '../config/site';
+
+const articles = (await getArticles()).slice(0, 4);
+const home = new URL('/', Astro.site).href;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: home, inLanguage: 'en-IN', description: site.description },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: site.name, url: home, logo: new URL('/apple-touch-icon.png', Astro.site).href },
+];
+---
+<BaseLayout title="RateDekho: Gold & Silver Rates and Jewellery Price Calculator" description={site.description} jsonLd={jsonLd}>
+  <div class="hero">
+    <div class="container hero-grid">
+      <div>
+        <h1>Know Today's Gold Price Before You Buy.</h1>
+        <p class="lead">Track gold and silver prices, calculate jewellery costs and compare jeweller quotations with simple, transparent tools.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/gold-jewellery-calculator/">Calculate Jewellery Price</a>
+          <a class="btn btn-secondary" href="/gold-rate/">Check Gold Rates</a>
+        </div>
+      </div>
+      <div class="bill">
+        <h2>How a jewellery bill adds up</h2>
+        <ol>
+          <li><span>Gold value</span><span>net weight × rate</span></li>
+          <li><span>+ Making charges</span><span>%, per gram or flat</span></li>
+          <li><span>+ Other charges</span><span>stones, hallmarking</span></li>
+          <li><span>+ GST</span><span>{site.tax.jewelleryGstPercent}% on the total</span></li>
+          <li><span>You pay</span><span></span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <section class="block container" aria-labelledby="rates-h">
+    <h2 id="rates-h">Gold and silver rates</h2>
+    <RateCards />
+  </section>
+
+  <section class="block container" aria-labelledby="tools-h">
+    <h2 id="tools-h">Quick calculators</h2>
+    <ToolGrid />
+  </section>
+
+  <section class="block container" aria-labelledby="learn-h">
+    <h2 id="learn-h">Learn before you buy</h2>
+    <ul class="grid grid-4">
+      {[...topicGuides, { href: '/guides/how-to-calculate-gold-jewellery-price/', title: 'How to calculate the final jewellery bill', text: 'A worked example from weight to GST.' }].map((g) => (
+        <li class="card tool-card"><h3><a href={g.href}>{g.title}</a></h3><p>{g.text}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block container" aria-labelledby="latest-h">
+    <h2 id="latest-h">Latest articles</h2>
+    <ul class="grid grid-4">
+      {articles.map((a) => <li class="card tool-card"><h3><a href={`/guides/${a.id}/`}>{a.data.title}</a></h3><p>{a.data.description}</p></li>)}
+    </ul>
+    <p><a href="/guides/">See all guides</a></p>
+  </section>
+</BaseLayout>

@@ -1,0 +1,161 @@
+---
+import Field from './Field.astro';
+import ResultActions from './ResultActions.astro';
+import { site } from '../config/site';
+import { rateProvider } from '../lib/rates/provider';
+import { formatDate } from '../lib/format';
+
+const { records } = await rateProvider.getRates();
+const verified = Object.fromEntries(
+  records.filter((r) => r.metal === 'gold' && !r.city)
+    .map((r) => [r.purity, { price: r.price, note: `${r.sourceName}, ${formatDate(r.effectiveDate)}${r.includesGst ? ', includes GST' : ''}`, gst: r.includesGst }]),
+);
+const gst = site.tax.jewelleryGstPercent;
+---
+<div class="calc" id="jewellery-calc" data-gst={gst} data-verified={JSON.stringify(verified)}>
+  <form class="card calc-form no-print" novalidate>
+    <h2>Your jewellery details</h2>
+    <fieldset>
+      <legend>Gold purity</legend>
+      <div class="segmented">
+        {['24K', '22K', '18K', 'Custom'].map((p) => (
+          <label><input type="radio" name="purity" value={p} checked={p === '22K'} /><span>{p}</span></label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="field" data-custom hidden>
+      <label for="jc-custom">Custom purity name</label>
+      <input id="jc-custom" name="customPurity" type="text" maxlength="20" placeholder="e.g. 14K or 20K" />
+    </div>
+    <Field id="jc-weight" name="weight" label="Gross weight" suffix="grams" />
+    <Field id="jc-nongold" name="nonGold" label="Stone / non-gold weight" suffix="grams, optional" />
+    <Field id="jc-rate" name="rate" label="Gold rate per gram for this purity" suffix="₹" hint="Use today's rate for the same purity, as quoted by your jeweller or a source you trust." />
+    <button type="button" class="link-button" data-use-rate hidden></button>
+    <div class="field">
+      <label for="jc-making-type">Making charges as</label>
+      <select id="jc-making-type" name="makingType">
+        <option value="percent">Percentage of gold value</option>
+        <option value="perGram">Fixed amount per gram (net weight)</option>
+        <option value="flat">Flat fixed amount</option>
+      </select>
+    </div>
+    <Field id="jc-making" name="making" label="Making charge value" hint="A percentage, rupees per gram or rupees, matching your choice above." />
+    <Field id="jc-other" name="other" label="Additional charges" suffix="₹, optional" hint="Stones, hallmarking and other taxable items on the bill." />
+    <label class="toggle"><input type="checkbox" name="gst" checked /> Add GST at {gst}%</label>
+    <button type="reset" class="btn btn-secondary">Reset</button>
+  </form>
+
+  <section class="card result" aria-labelledby="jc-result-title">
+    <h2 id="jc-result-title">Estimated bill</h2>
+    <p class="total" aria-live="polite" data-out="total">—</p>
+    <p class="muted" data-out="status">Enter weight and rate to see your estimate.</p>
+    <div class="stack-bar" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
+    <dl class="lines">
+      <div><dt>Purity</dt><dd data-out="purity">—</dd></div>
+      <div><dt>Gross weight</dt><dd data-out="gross">—</dd></div>
+      <div><dt>Net gold weight</dt><dd data-out="net">—</dd></div>
+      <div><dt>Rate per gram</dt><dd data-out="rate">—</dd></div>
+      <div><dt><i class="key c1"></i>Gold value</dt><dd data-out="gold">—</dd></div>
+      <div><dt><i class="key c2"></i>Making charges</dt><dd data-out="makingOut">—</dd></div>
+      <div><dt><i class="key c3"></i>Other charges</dt><dd data-out="otherOut">—</dd></div>
+      <div><dt><i class="key c4"></i>GST</dt><dd data-out="gstOut">—</dd></div>
+      <div class="grand"><dt>Estimated final amount</dt><dd data-out="total2">—</dd></div>
+    </dl>
+    <p class="muted">An estimate only. It does not replace the jeweller's invoice or professional tax advice. Discounts, old-gold exchange and rounding can change the bill.</p>
+    <ResultActions />
+  </section>
+</div>
+
+<script>
+  import { calculateJewellery, type MakingType } from '../lib/calc/jewellery';
+  import { formatINR, formatGrams, LIMITS } from '../lib/calc/money';
+  import { readField, trackTouched, clearTouched, setText, bindActions, drawBar } from '../scripts/dom';
+
+  const root = document.getElementById('jewellery-calc')!;
+  const form = root.querySelector('form')!;
+  const gstPercent = Number(root.dataset.gst);
+  const verified: Record<string, { price: number; note: string; gst: boolean }> = JSON.parse(root.dataset.verified!);
+  const useRate = root.querySelector<HTMLButtonElement>('[data-use-rate]')!;
+  const outputs = ['total', 'total2', 'gross', 'net', 'rate', 'gold', 'makingOut', 'otherOut', 'gstOut', 'purity'];
+  let summary: string | null = null;
+
+  function update() {
+    const data = new FormData(form);
+    const choice = String(data.get('purity'));
+    root.querySelector<HTMLElement>('[data-custom]')!.hidden = choice !== 'Custom';
+    const purity = choice === 'Custom' ? String(data.get('customPurity')).trim() || 'Custom' : choice;
+    const makingType = data.get('makingType') as MakingType;
+
+    const offer = verified[choice];
+    useRate.hidden = !offer || offer.gst;
+    if (offer && !offer.gst) useRate.textContent = `Use published rate ${formatINR(offer.price)} (${offer.note})`;
+
+    const weight = readField(form, 'weight', { label: 'weight', required: true, positive: true, max: LIMITS.grams });
+    const nonGold = readField(form, 'nonGold', { label: 'stone weight', max: LIMITS.grams }, (v) =>
+      !weight.empty && v > weight.value ? 'Stone weight cannot be more than gross weight.' : null);
+    const rate = readField(form, 'rate', { label: 'gold rate', required: true, positive: true, max: LIMITS.ratePerGram });
+    const making = readField(form, 'making', { label: 'making charge', max: makingType === 'percent' ? LIMITS.percent : LIMITS.rupees });
+    const other = readField(form, 'other', { label: 'additional charges', max: LIMITS.rupees });
+    const fields = [weight, nonGold, rate, making, other];
+
+    const bar = root.querySelector<HTMLElement>('.stack-bar')!;
+    if (!fields.every((f) => f.ok)) {
+      summary = null;
+      outputs.forEach((key) => setText(root, key, '—'));
+      drawBar(bar, [0, 0, 0, 0]);
+      const hasError = fields.some((f) => !f.ok && !f.empty);
+      setText(root, 'status', hasError ? 'Fix the highlighted fields to see your estimate.' : 'Enter weight and rate to see your estimate.');
+      return;
+    }
+
+    const includeGst = data.get('gst') === 'on';
+    const r = calculateJewellery({
+      grossWeight: weight.value, nonGoldWeight: nonGold.value, ratePerGram: rate.value,
+      makingType, makingValue: making.value, otherCharges: other.value, includeGst, gstPercent,
+    });
+    const gstText = includeGst ? formatINR(r.gst) : 'Not added';
+    setText(root, 'total', formatINR(r.total));
+    setText(root, 'total2', formatINR(r.total));
+    setText(root, 'status', includeGst ? `Includes ${gstPercent}% GST.` : 'GST is not included.');
+    setText(root, 'purity', purity);
+    setText(root, 'gross', formatGrams(r.grossWeight));
+    setText(root, 'net', formatGrams(r.netWeight));
+    setText(root, 'rate', formatINR(rate.value));
+    setText(root, 'gold', formatINR(r.goldValue));
+    setText(root, 'makingOut', formatINR(r.makingCharges));
+    setText(root, 'otherOut', formatINR(r.otherCharges));
+    setText(root, 'gstOut', gstText);
+    drawBar(bar, [r.goldValue, r.makingCharges, r.otherCharges, r.gst]);
+
+    summary = [
+      'RateDekho jewellery estimate',
+      `Purity: ${purity}`,
+      `Gross weight: ${formatGrams(r.grossWeight)}`,
+      `Net gold weight: ${formatGrams(r.netWeight)}`,
+      `Rate per gram: ${formatINR(rate.value)}`,
+      `Gold value: ${formatINR(r.goldValue)}`,
+      `Making charges: ${formatINR(r.makingCharges)}`,
+      `Other charges: ${formatINR(r.otherCharges)}`,
+      `GST: ${gstText}`,
+      `Estimated final amount: ${formatINR(r.total)}`,
+      'Estimate only, not an invoice.',
+    ].join('\n');
+  }
+
+  useRate.addEventListener('click', () => {
+    const offer = verified[String(new FormData(form).get('purity'))];
+    if (offer) form.querySelector<HTMLInputElement>('[name="rate"]')!.value = String(offer.price);
+    update();
+  });
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('input', update);
+  form.addEventListener('change', (e) => {
+    // A rate belongs to one purity, so clear it when the purity changes.
+    if ((e.target as HTMLInputElement).name === 'purity') form.querySelector<HTMLInputElement>('[name="rate"]')!.value = '';
+    update();
+  });
+  form.addEventListener('reset', () => window.setTimeout(() => { clearTouched(form); update(); }));
+  trackTouched(form, update);
+  bindActions(root, () => summary);
+  update();
+</script>

@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ToolGrid from '../components/ToolGrid.astro';
+---
+<BaseLayout title="Page not found | RateDekho" description="This page could not be found." noindex>
+  <PageHeader title="Page not found" intro="The address may have changed. Try one of the calculators." />
+  <div class="container"><h2 class="sr-only">Calculators</h2><ToolGrid /><p><a href="/">Go to the homepage</a></p></div>
+</BaseLayout>

@@ -1,0 +1,11 @@
+import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+import { SITE_URL } from './src/config/site-url.mjs';
+
+export default defineConfig({
+  site: SITE_URL,
+  output: 'static',
+  trailingSlash: 'always',
+  integrations: [sitemap()],
+  devToolbar: { enabled: false },
+});

@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import MakingCalculator from '../components/MakingCalculator.astro';
+import Sources from '../components/Sources.astro';
+---
+<BaseLayout title="Gold Making Charges Explained, with Calculator | RateDekho"
+  description="What jewellery making charges are, how percentage, per-gram and flat charges differ, and a free calculator to convert between them."
+  breadcrumbs={[{ name: 'Guides', path: '/guides/' }, { name: 'Making charges', path: '/gold-making-charges/' }]}>
+  <PageHeader title="Gold Making Charges Explained" intro="The charge for turning metal into an ornament, and one of the easiest parts of a bill to compare." />
+  <div class="container" id="calculator"><MakingCalculator /></div>
+  <div class="container prose">
+    <h2>What the charge covers</h2>
+    <p>Making charges pay for design and workmanship. Intricate or handmade pieces usually cost more to make than plain ones. Each jeweller sets their own charges, so there is no single correct figure.</p>
+    <h2>Three ways it is quoted</h2>
+    <ul>
+      <li><strong>Percentage of gold value.</strong> The rupee amount rises and falls with the gold rate.</li>
+      <li><strong>Per gram.</strong> Depends on weight, not on the day's gold rate.</li>
+      <li><strong>Flat amount.</strong> One figure for the piece.</li>
+    </ul>
+    <h2>Questions to ask</h2>
+    <ul>
+      <li>Is the charge applied to net or gross weight?</li>
+      <li>Is "wastage" charged in addition?</li>
+      <li>Is any discount applied before GST, and is it shown on the invoice?</li>
+      <li>Are making charges refunded on exchange or buyback? Policies differ.</li>
+    </ul>
+    <h2>GST on making charges</h2>
+    <p>In a retail jewellery sale, 3% GST applies to the total value, including making charges, whether or not they are listed separately. <a href="/guides/gst-on-gold-jewellery/">More on GST</a>.</p>
+    <Sources items={[['CBIC sectoral FAQ (gems and jewellery, Q7)', 'https://cbic-gst.gov.in/hindi/sectoral-faq.html']]} />
+  </div>
+</BaseLayout>

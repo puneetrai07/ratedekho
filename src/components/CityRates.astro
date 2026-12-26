@@ -1,0 +1,24 @@
+---
+import { rateProvider } from '../lib/rates/provider';
+import { formatINR } from '../lib/calc/money';
+import { formatDate } from '../lib/format';
+interface Props { metal: 'gold' | 'silver' }
+const { records } = await rateProvider.getRates();
+const rows = records.filter((r) => r.metal === Astro.props.metal && r.city)
+  .sort((a, b) => a.city!.localeCompare(b.city!) || b.purity.localeCompare(a.purity));
+---
+{rows.length > 0 ? (
+  <div class="table-wrap" tabindex="0" role="region" aria-label="City rates">
+    <table>
+      <thead><tr><th>City</th><th>Purity</th><th>Rate</th><th>Rate date</th><th>Source</th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr><td>{r.city}</td><td>{r.purity}</td><td>{formatINR(r.price)} / {r.unit}</td><td>{formatDate(r.effectiveDate)}</td>
+            <td><a href={r.sourceUrl} rel="nofollow noopener" target="_blank">{r.sourceName}</a></td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+) : (
+  <p class="empty">No verified city rates have been published. RateDekho does not copy a national figure onto city names.</p>
+)}

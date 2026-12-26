@@ -1,0 +1,14 @@
+---
+/** Renders nothing until a valid AdSense publisher ID and slot ID are configured. */
+import { site, isAdsenseConfigured } from '../config/site';
+interface Props { slot: keyof typeof site.adsense.slots }
+const slotId = site.adsense.slots[Astro.props.slot];
+const show = isAdsenseConfigured && /^\d+$/.test(slotId);
+---
+{show && (
+  <aside class="ad-slot container" aria-label="Advertisement">
+    <p>Advertisement</p>
+    <ins class="adsbygoogle" style="display:block" data-ad-client={site.adsense.publisherId} data-ad-slot={slotId} data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </aside>
+)}

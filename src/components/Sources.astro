@@ -1,0 +1,7 @@
+---
+interface Props { items: [string, string][] }
+---
+<section class="sources">
+  <h2>Sources</h2>
+  <ul>{Astro.props.items.map(([title, url]) => <li><a href={url} rel="noopener" target="_blank">{title}</a></li>)}</ul>
+</section>
