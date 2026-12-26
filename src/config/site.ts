@@ -10,9 +10,9 @@ export const site = {
     'Independent Indian gold and silver price information with free jewellery price, old gold and quotation comparison calculators.',
   locale: 'en_IN',
   /** Shown on the Contact and legal pages. Set your real address before launch. */
-  contactEmail: '',
+  contactEmail: 'to be updated',
   /** Your name or business name, shown in the legal pages. */
-  operatorName: 'the operator of RateDekho',
+  operatorName: 'Developer of RateDekho',
   legalLastUpdated: '2026-12-25',
 
   tax: {
